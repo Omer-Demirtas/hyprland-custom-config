@@ -11,6 +11,9 @@ YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
+# Get script directory (works even if run from different path)
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 # Arguments
 DRY_RUN=false
 FORCE=false
@@ -95,17 +98,17 @@ if [ -f "$LOCAL_BIN/hypr-zoom" ]; then
         echo -e "  Existing binary detected. Use ${YELLOW}--force${NC} to update."
     fi
 else
-    cp hypr-zoom/hypr-zoom "$LOCAL_BIN/hypr-zoom" || error_exit "Failed to copy binary"
+    cp "$PROJECT_DIR/hypr-zoom/hypr-zoom" "$LOCAL_BIN/hypr-zoom" || error_exit "Failed to copy binary"
     chmod +x "$LOCAL_BIN/hypr-zoom"
     echo -e "  ${GREEN}Done.${NC}"
 fi
 
 # Copy scripts
 echo "Copying scripts..."
-if [ "$FORCE" = true ] || [ ! -f "$SCRIPTS_DIR/monitor-handler.sh" ] || [ ! -f "$SCRIPTS_DIR/toggle-display.sh" ]; then
-    cp monitor-handler.sh "$SCRIPTS_DIR/" || error_exit "Failed to copy monitor-handler.sh"
-    cp toggle-display.sh "$SCRIPTS_DIR/" || error_exit "Failed to copy toggle-display.sh"
-    chmod +x "$SCRIPTS_DIR/monitor-handler.sh" "$SCRIPTS_DIR/toggle-display.sh"
+if [ "$FORCE" = true ] || [ ! -f "$HYPRLAND_SCRIPTS_DIR/monitor-handler.sh" ] || [ ! -f "$HYPRLAND_SCRIPTS_DIR/toggle-display.sh" ]; then
+    cp "$PROJECT_DIR/monitor-handler.sh" "$HYPRLAND_SCRIPTS_DIR/" || error_exit "Failed to copy monitor-handler.sh"
+    cp "$PROJECT_DIR/toggle-display.sh" "$HYPRLAND_SCRIPTS_DIR/" || error_exit "Failed to copy toggle-display.sh"
+    chmod +x "$HYPRLAND_SCRIPTS_DIR/monitor-handler.sh" "$HYPRLAND_SCRIPTS_DIR/toggle-display.sh"
     echo -e "  ${GREEN}Done.${NC}"
 else
     echo -e "  Scripts already exist. Use ${YELLOW}--force${NC} to update."
