@@ -1,29 +1,29 @@
 # Hyprland Custom Tools
 
-Kendi yazdığım iki custom tool: magnifier (hypr-zoom) ve monitor handler script'i.
+Custom tools: magnifier (hypr-zoom) and monitor handler script.
 
-## Kurulum
+## Installation
 
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-## Kısayollar
+## Shortcuts
 
-| Tuş | Fonksiyon |
-|-----|-----------|
-| Alt+Q | 1x zoom |
-| Alt+W | 3x zoom |
-| Alt+E | 4x zoom |
-| Alt+R | 6.5x zoom |
-| Alt+L | Laptop ekranı aç/kapat |
+| Key        | Function              |
+|------------|-----------------------|
+| Alt+Q      | 1x zoom               |
+| Alt+W      | 3x zoom               |
+| Alt+E      | 4x zoom               |
+| Alt+R      | 6.5x zoom             |
+| Alt+L      | Toggle laptop display |
 
-## Scriptler
+## Scripts
 
-- `monitor-handler.sh` - HDMI bağlandığında otomatik monitör algılama
-- `toggle-display.sh` - Laptop ekranını manuel açıp kapatma
+- `monitor-handler.sh` - Auto-detect HDMI monitor and apply settings
+- `toggle-display.sh` - Manually toggle laptop display on/off
 
 ## Hypr-zoom
 
-Go ile yazılmış bir magnifier tool'u. Animasyonlu zoom efekti sunuyor.
+A magnifier tool written in Go with animated zoom effects.

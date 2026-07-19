@@ -1,33 +1,33 @@
 #!/bin/bash
-# Hyprland Custom Tools - Kurulum Scripti
-# Marker-based approach: sadece kendi bloğumuzu yönetir
+# Hyprland Custom Tools - Installation Script
+# Marker-based approach: only manages its own config block
 
 set -euo pipefail
 
-# Renk tanımları
+# Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# Argümanlar
+# Arguments
 DRY_RUN=false
 FORCE=false
 UNINSTALL=false
 
 for arg in "$@"; do
     case $arg in
-        --dry-run)  DRY_RUN=true ;;
-        --force)    FORCE=true ;;
-        --uninstall) UNINSTALL=true ;;
-        *) echo -e "${RED}Bilinmeyen argüman: $arg${NC}" >&2; exit 1 ;;
+        --dry-run)     DRY_RUN=true ;;
+        --force)       FORCE=true ;;
+        --uninstall)   UNINSTALL=true ;;
+        *)             echo -e "${RED}Unknown argument: $arg${NC}" >&2; exit 1 ;;
     esac
 done
 
-# Hata fonksiyonları
+# Error handler
 error_exit() {
-    echo -e "${RED}HATA: $1${NC}" >&2
+    echo -e "${RED}ERROR: $1${NC}" >&2
     exit 1
 }
 
@@ -41,12 +41,12 @@ HYPRLAND_CONF="$HYPR_DIR/hyprland.conf"
 START_MARKER="# === hyprland-custom-tools START ==="
 END_MARKER="# === hyprland-custom-tools END ==="
 
-# Yeni blok içeriği (bu fonksiyon döndürür)
+# Generate new config block (marker-based)
 generate_block() {
     cat << 'EOF'
 # === hyprland-custom-tools START ===
-# Bu blok install.sh tarafından yönetilir.
-# Manuel değişiklik yapmayın.
+# This block is managed by install.sh.
+# Do not modify manually.
 
 # Magnifier (hypr-zoom)
 bind = ALT, Q, exec, hypr-zoom -target=1.0 -duration=400 -steps=60 -easing=InOutExpo -force
@@ -54,7 +54,7 @@ bind = ALT, W, exec, hypr-zoom -target=3.0 -duration=400 -steps=60 -easing=InOut
 bind = ALT, E, exec, hypr-zoom -target=4.0 -duration=400 -steps=60 -easing=InOutExpo -force
 bind = ALT, R, exec, hypr-zoom -target=6.5 -duration=400 -steps=60 -easing=InOutExpo -force
 
-# Laptop ekranı aç/kapat
+# Laptop display toggle
 bind = ALT, L, exec, ~/.config/hypr/scripts/toggle-display.sh
 
 # Monitor handler
@@ -63,114 +63,114 @@ exec-once = ~/.config/hypr/scripts/monitor-handler.sh
 EOF
 }
 
-# Uninstall modu
+# Uninstall mode
 if [ "$UNINSTALL" = true ]; then
-    echo "Kaldırılıyor..."
+    echo "Uninstalling..."
     
-    # Marker'ları temizle
+    # Remove marker block from hyprland.conf
     if [ -f "$HYPRLAND_CONF" ] && grep -q "$START_MARKER" "$HYPRLAND_CONF"; then
         sed -i "/$START_MARKER/,/$END_MARKER/d" "$HYPRLAND_CONF"
-        echo "  Keybind bloğu kaldırıldı."
+        echo "  Keybind block removed."
     fi
     
     rm -f "$LOCAL_BIN/hypr-zoom"
     rm -f "$SCRIPTS_DIR/monitor-handler.sh"
     rm -f "$SCRIPTS_DIR/toggle-display.sh"
     
-    echo -e "\n${GREEN}Kaldırma tamamlandı.${NC}"
+    echo -e "\n${GREEN}Uninstallation complete.${NC}"
     exit 0
 fi
 
-# Temel dizinleri oluştur
-mkdir -p "$SCRIPTS_DIR" "$LOCAL_BIN" || error_exit "Dizin oluşturulamadı"
+# Create base directories
+mkdir -p "$SCRIPTS_DIR" "$LOCAL_BIN" || error_exit "Failed to create directories"
 
-echo "Hyprland Custom Tools Kuruluyor..."
+echo "Installing Hyprland Custom Tools..."
 
-# Hypr-zoom binary'sini kur
-echo "Hypr-zoom binary'si kuruluyor..."
+# Install hypr-zoom binary
+echo "Installing hypr-zoom binary..."
 if [ -f "$LOCAL_BIN/hypr-zoom" ]; then
     if [ "$FORCE" = true ]; then
-        echo -e "  Mevcut binary üzerine yazılıyor (--force)..."
+        echo -e "  Overwriting existing binary (--force)..."
     else
-        echo -e "  Mevcut binary tespit edildi. ${YELLOW}Güncellemek için --force kullanın.${NC}"
+        echo -e "  Existing binary detected. Use ${YELLOW}--force${NC} to update."
     fi
 else
-    cp hypr-zoom/hypr-zoom "$LOCAL_BIN/hypr-zoom" || error_exit "Binary kopyalanamadı"
+    cp hypr-zoom/hypr-zoom "$LOCAL_BIN/hypr-zoom" || error_exit "Failed to copy binary"
     chmod +x "$LOCAL_BIN/hypr-zoom"
-    echo -e "  Tamamlandı."
+    echo -e "  ${GREEN}Done.${NC}"
 fi
 
-# Scriptleri kopyala
-echo "Scriptler kopyalanıyor..."
+# Copy scripts
+echo "Copying scripts..."
 if [ "$FORCE" = true ] || [ ! -f "$SCRIPTS_DIR/monitor-handler.sh" ] || [ ! -f "$SCRIPTS_DIR/toggle-display.sh" ]; then
-    cp monitor-handler.sh "$SCRIPTS_DIR/" || error_exit "monitor-handler.sh kopyalanamadı"
-    cp toggle-display.sh "$SCRIPTS_DIR/" || error_exit "toggle-display.sh kopyalanamadı"
+    cp monitor-handler.sh "$SCRIPTS_DIR/" || error_exit "Failed to copy monitor-handler.sh"
+    cp toggle-display.sh "$SCRIPTS_DIR/" || error_exit "Failed to copy toggle-display.sh"
     chmod +x "$SCRIPTS_DIR/monitor-handler.sh" "$SCRIPTS_DIR/toggle-display.sh"
-    echo -e "  Tamamlandı."
+    echo -e "  ${GREEN}Done.${NC}"
 else
-    echo -e "  Scriptler zaten mevcut. ${YELLOW}Güncellemek için --force kullanın.${NC}"
+    echo -e "  Scripts already exist. Use ${YELLOW}--force${NC} to update."
 fi
 
-# Hyprland.conf güncelleme (marker-based + diff + onay)
-echo "Hyprland konfigürasyonu güncelleniyor..."
+# Update hyprland.conf (marker-based + diff + confirmation)
+echo "Updating hyprland.conf..."
 
 if [ -f "$HYPRLAND_CONF" ] && grep -q "$START_MARKER" "$HYPRLAND_CONF"; then
-    # Mevcut blok var
-    echo -e "  Mevcut blok tespit edildi. Güncelleme kontrol ediliyor..."
+    # Existing block found
+    echo -e "  Existing block detected. Checking for updates..."
     
-    # Mevcut ve yeni blokları al
+    # Get current and new blocks
     CURRENT_BLOCK=$(sed -n "/$START_MARKER/,/$END_MARKER/p" "$HYPRLAND_CONF")
     NEW_BLOCK=$(generate_block)
     
     if [ "$CURRENT_BLOCK" != "$NEW_BLOCK" ]; then
-        echo -e "\n${YELLOW}Değişiklikler tespit edildi:${NC}\n"
+        echo -e "\n${YELLOW}Changes detected:${NC}\n"
         
-        # Diff göster
+        # Show diff
         diff <(echo "$CURRENT_BLOCK") <(echo "$NEW_BLOCK") || true
         
-        # Onay
-        echo -e "\n${YELLOW}Mevcut blok silinip yeni versiyon yüklenecek. Devam etmek istiyor musunuz? (y/N)${NC}"
+        # Ask for confirmation
+        echo -e "\n${YELLOW}The existing block will be replaced with the new version. Continue? (y/N)${NC}"
         read -r response
         if [[ ! "$response" =~ ^[Yy]$ ]]; then
-            echo -e "\n${YELLOW}İptal edildi. Mevcut konfigürasyon korundu.${NC}"
+            echo -e "\n${YELLOW}Cancelled. Current configuration preserved.${NC}"
             exit 0
         fi
         
-        # Mevcut bloğu kaldır
+        # Remove existing block
         sed -i "/$START_MARKER/,/$END_MARKER/d" "$HYPRLAND_CONF"
-        echo -e "  ${GREEN}Eski blok kaldırıldı.${NC}"
+        echo -e "  ${GREEN}Old block removed.${NC}"
     else
-        echo -e "  Blok zaten güncel. Değişiklik yok."
+        echo -e "  Block is already up-to-date. No changes needed."
     fi
 else
-    # Yeni ekle
-    echo -e "  Blok bulunamadı. Yeni ekleniyor..."
+    # New block - append to end
+    echo -e "  Block not found. Appending new block..."
 fi
 
-# Yeni bloğu ekle (dosyanın sonuna)
+# Append new block to config file
 echo "" >> "$HYPRLAND_CONF"
 echo "$(generate_block)" >> "$HYPRLAND_CONF"
 
-# ~/.local/bin PATH'e ekle (eğer yoksa)
+# Add ~/.local/bin to PATH if not already present
 BASHRC="$HOME/.bashrc"
 if [ -f "$BASHRC" ] && ! grep -q "HOME/.local/bin" "$BASHRC" 2>/dev/null; then
     echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASHRC"
-    echo -e "  ${GREEN}PATH güncellendi: $BASHRC${NC}"
+    echo -e "  ${GREEN}PATH updated: $BASHRC${NC}"
 fi
 
-# Dry-run modu
+# Dry-run mode
 if [ "$DRY_RUN" = true ]; then
-    echo -e "\n${YELLOW}[DRY-RUN] Her şey tamam. Gerçek değişiklik yapılmadı.${NC}"
+    echo -e "\n${YELLOW}[DRY-RUN] Installation complete. No changes were made.${NC}"
     exit 0
 fi
 
-# Özet
-echo -e "\n${GREEN}Kurulum tamamlandı!${NC}"
-echo -e "Kısayollar:"
+# Summary
+echo -e "\n${GREEN}Installation complete!${NC}"
+echo -e "Shortcuts:"
 echo -e "  Alt+Q: 1x zoom"
 echo -e "  Alt+W: 3x zoom"
 echo -e "  Alt+E: 4x zoom"
 echo -e "  Alt+R: 6.5x zoom"
-echo -e "  Alt+L: Laptop ekranı aç/kapat"
-echo -e "\nHyprland'ı yeniden başlatmayı unutma: ${CYAN}hyprctl reload${NC}"
-echo -e "Kaldırmak için: ${CYAN}./install.sh --uninstall${NC}"
+echo -e "  Alt+L: Toggle laptop display"
+echo -e "\nRestart Hyprland: ${CYAN}hyprctl reload${NC}"
+echo -e "Uninstall: ${CYAN}./install.sh --uninstall${NC}"
