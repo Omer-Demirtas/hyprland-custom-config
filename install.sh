@@ -77,15 +77,15 @@ if [ "$UNINSTALL" = true ]; then
     fi
     
     rm -f "$LOCAL_BIN/hypr-zoom"
-    rm -f "$SCRIPTS_DIR/monitor-handler.sh"
-    rm -f "$SCRIPTS_DIR/toggle-display.sh"
+    rm -f "$HYPRLAND_SCRIPTS_DIR/monitor-handler.sh"
+    rm -f "$HYPRLAND_SCRIPTS_DIR/toggle-display.sh"
     
     echo -e "\n${GREEN}Uninstallation complete.${NC}"
     exit 0
 fi
 
 # Create base directories
-mkdir -p "$SCRIPTS_DIR" "$LOCAL_BIN" || error_exit "Failed to create directories"
+mkdir -p "$HYPRLAND_SCRIPTS_DIR" "$LOCAL_BIN" || error_exit "Failed to create directories"
 
 echo "Installing Hyprland Custom Tools..."
 
