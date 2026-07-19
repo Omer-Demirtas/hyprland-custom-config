@@ -34,9 +34,9 @@ error_exit() {
     exit 1
 }
 
-# Dizinler
+# Directories
 HYPR_DIR="$HOME/.config/hypr"
-SCRIPTS_DIR="$HYPR_DIR/scripts"
+HYPRLAND_SCRIPTS_DIR="$HYPR_DIR/scripts"
 LOCAL_BIN="$HOME/.local/bin"
 HYPRLAND_CONF="$HYPR_DIR/hyprland.conf"
 
